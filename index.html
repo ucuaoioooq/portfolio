@@ -28,21 +28,6 @@ async function show(){
  const id=location.hash.slice(1);
  const project=projects.find(p=>p.id===id);
  if(project){
-  if(project.cover){
-   main.innerHTML='<section><a href="#all">← 返回作品</a><h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><p><span id="documentStatus">正在准备预览…</span>　<a id="originalPdf" hidden target="_blank" rel="noopener">打开原始 PDF ↗</a></p></section><article class="pages uploaded-pages"></article>';
-   const status=document.querySelector('#documentStatus');
-   const link=document.querySelector('#originalPdf');
-   const container=main.querySelector('.uploaded-pages');
-   const cover=document.createElement('img');
-   cover.alt='第一页预览';
-   cover.src=project.cover;
-   if(container.isConnected&&!container.children.length)container.append(cover);
-   scrollTo(0,0);
-   link.href=project.pdf;
-   link.hidden=false;
-   await previewUploadedPDF(container,project.pdf,{firstPageImage:cover,status});
-   return;
-  }
   main.innerHTML='<section><a href="#all">← 返回作品</a><h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><a href="'+project.pdf+'" target="_blank" rel="noopener">打开 PDF ↗</a></section><article class="pages">'+Array.from({length:project.n},(_,i)=>'<div><img loading="lazy" width="'+(id==='road'?1684:1800)+'" height="'+(id==='road'?1190:1013)+'" alt="第 '+(i+1)+' 页" src="'+preview(project,i)+'"></div>').join('')+'</article>';
   if(typeof readPDF==='function')readPDF([...main.querySelectorAll('.pages>div')],project.pdf,id);
  }else{
