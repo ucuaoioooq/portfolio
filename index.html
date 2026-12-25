@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23272721'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23f8f7f3' font-family='system-ui'%3E高%3C/text%3E%3C/svg%3E">
+<title>高泽 · 个人作品集</title>
+<style>
+*{box-sizing:border-box}body{width:min(92%,1280px);margin:auto;background:#f8f7f3;color:#262721;font:15px/1.65 system-ui}header,footer{display:flex;justify-content:space-between;gap:12px;padding:20px 0;border-block-end:1px solid #ccc}footer{border-block-start:1px solid #ccc;border-block-end:0;margin-top:42px}h1{font-size:clamp(36px,7vw,72px);line-height:1.12;margin:10px 0}h2{margin:6px 0}p{color:#625f56}a{color:inherit}header a,.card{text-decoration:none}section{margin:40px 0 22px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}button{font:inherit;border:1px solid #ccc;background:transparent;padding:7px 14px;border-radius:20px;cursor:pointer}button[aria-pressed=true]{background:#272721;color:#fff}main{min-height:55vh}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}.cover,.pages img,.pages canvas{display:block;width:100%;height:auto;background:#e8e6de}.cover{aspect-ratio:16/9;object-fit:contain}.pages{max-width:1040px;margin:auto}.pages>div{margin:12px 0;overflow:auto}.pages img[hidden]{display:none}.pages img,.pages canvas{cursor:zoom-in}.pages .large :is(img,canvas){width:180%;cursor:zoom-out}small{color:#a74326}
+</style>
+<style>.pdf-page-slot{background:#e8e6de}.uploaded-pages :is(img,canvas){cursor:auto}.uploaded-pages .pdf-page-slot img{aspect-ratio:auto;object-fit:contain}</style>
+<header><a href="#all"><strong>高泽 · 作品集</strong></a><a href="mailto:guzhong11424@outlook.com">联系我 ↗</a></header>
+<main id="main"></main>
+<footer><span>© 高泽</span><a href="#all">全部作品 ↑</a></footer>
+<script src="/reader.js"></script>
+<script src="/pdf-preview.js"></script>
+<script>
+const projects=[
+ {id:'qilin',title:'基于麒麟文化主题展厅',category:'展示空间',desc:'从卷轴曲面到连续展柜，沿参观动线串联巨野的麒麟文化。',start:1,n:8,pdf:'/qilin.pdf'},
+ {id:'growth',title:'裂隙中的生长',category:'公共艺术',desc:'用光、植物与雕塑之间的空隙，给行人留出穿行和停留的空间。',start:9,n:5,pdf:'/growth.pdf'},
+ {id:'road',title:'飞车突围',category:'游戏策划',desc:'俯视角 Roguelike 车战。自动开火，让玩家专注于走位、漂移和技能选择。',start:1,n:10,pdf:'/road.pdf',cover:'/road-cover.jpg'}
+];
+const main=document.querySelector('#main');
+const escapePortfolio=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const preview=(p,i=0)=>(p.id==='road'?'/p':'/p-')+String(p.start+i).padStart(2,'0')+'.jpg';
+async function show(){
+ if(typeof releaseReader==='function')releaseReader();
+ stopUploadedPreview();
+ const id=location.hash.slice(1);
+ const project=projects.find(p=>p.id===id);
+ if(project){
+  if(project.cover){
+   main.innerHTML='<section><a href="#all">← 返回作品</a><h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><p><span id="documentStatus">正在准备预览…</span>　<a id="originalPdf" hidden target="_blank" rel="noopener">打开原始 PDF ↗</a></p></section><article class="pages uploaded-pages"></article>';
+   const status=document.querySelector('#documentStatus');
+   const link=document.querySelector('#originalPdf');
+   const container=main.querySelector('.uploaded-pages');
+   const cover=document.createElement('img');
+   cover.alt='第一页预览';
+   cover.src=project.cover;
+   if(container.isConnected&&!container.children.length)container.append(cover);
+   scrollTo(0,0);
+   link.href=project.pdf;
+   link.hidden=false;
+   await previewUploadedPDF(container,project.pdf,{firstPageImage:cover,status});
+   return;
+  }
+  main.innerHTML='<section><a href="#all">← 返回作品</a><h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><a href="'+project.pdf+'" target="_blank" rel="noopener">打开 PDF ↗</a></section><article class="pages">'+Array.from({length:project.n},(_,i)=>'<div><img loading="lazy" width="'+(id==='road'?1684:1800)+'" height="'+(id==='road'?1190:1013)+'" alt="第 '+(i+1)+' 页" src="'+preview(project,i)+'"></div>').join('')+'</article>';
+  if(typeof readPDF==='function')readPDF([...main.querySelectorAll('.pages>div')],project.pdf,id);
+ }else{
+  const categories=new Set(['全部',...projects.map(p=>p.category)]);
+  const render=c=>{
+   const nav=[...categories].map(category=>'<button type="button" aria-pressed="'+(c===category)+'">'+escapePortfolio(category)+'</button>').join('');
+   const items=projects.filter(p=>c==='全部'||p.category===c).map(p=>'<a class="card" href="#'+encodeURIComponent(p.id)+'">'+(p.cover?'<img class="cover" src="'+escapePortfolio(p.cover)+'" alt="">':'<img class="cover" src="'+preview(p)+'" alt="">')+'<small>'+escapePortfolio(p.category)+'　·　'+p.n+' 页</small><h2>'+escapePortfolio(p.title)+'</h2><p>'+escapePortfolio(p.desc)+'</p></a>').join('');
+   main.innerHTML='<section><h1>精选作品</h1><p>空间设计与游戏策划</p></section><nav>'+nav+'</nav><div class="grid">'+items+'</div>';
+   main.querySelectorAll('button').forEach(button=>button.onclick=()=>render(button.textContent));
+  };
+  render('全部');
+ }
+ scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+show();
+</script>
+</html>
