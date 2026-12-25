@@ -1,6 +1,10 @@
 # 高泽 · 个人作品集（纯静态版）
 
-已去除 Supabase / Cloudflare 后端依赖，页面、图片、PDF 全部为本地静态文件，可免费部署到对国内友好的静态托管。
+已去除 Supabase / Cloudflare 后端依赖，页面、图片、PDF 全部为本地静态文件，已部署到 GitHub Pages（免费、无需实名/备案）。
+
+## 线上地址
+
+https://ucuaoioooq.github.io/portfolio/
 
 ## 目录说明
 
@@ -8,21 +12,21 @@
 - `reader.js` / `pdf-preview.js` / `pdf.js` / `worker.js` — PDF 在线预览
 - `qilin.pdf` / `growth.pdf` / `road.pdf` — 三份作品 PDF
 - `road-cover.jpg` — 飞车突围封面
-- `p-01.jpg` ~ `p-13.jpg` — 麒麟展厅、公共艺术的预览图
-- `feiche/p01.jpg` ~ `p10.jpg` — 飞车突围预览图
+- `p-01.jpg` ~ `p-13.jpg` — 麒麟展厅、公共艺术预览图
+- `p01.jpg` ~ `p10.jpg` — 飞车突围预览图
 
-## 部署到 EdgeOne Pages（免费、国内访问较好）
+## 部署方式（GitHub Pages）
 
-1. 登录腾讯云 **EdgeOne** 控制台，进入「Makers / Pages」→ 创建项目。
-2. 选择「直接上传」，把本目录里的**所有文件**（保持 `index.html` 在根目录）拖入上传。
-3. 构建命令留空，输出目录填 `/`（根目录）。
-4. 加速区域选「全球可用区（不含中国大陆）」，即可使用平台自带二级域名、**免备案**访问。
-5. 以后若绑定自己的域名并走大陆节点，才需要先完成 ICP 备案。
+1. 仓库：https://github.com/ucuaoioooq/portfolio
+2. 仓库 Settings → Pages → Source 选「Deploy from a branch」，Branch 选 `main` / `(root)`，保存。
+3. 推送/上传文件后等待 1–2 分钟自动构建，即可通过上面的地址访问。
 
-## 以后新增 / 修改作品
+## 以后修改 / 替换 / 新增作品
 
-纯静态站点没有后台在线上传：
+纯静态站点没有后台在线上传，更新方式：
 
-1. 替换或新增对应的 PDF / 图片文件。
-2. 编辑 `index.html` 顶部 `projects` 数组里的标题、分类、介绍、页数和文件路径。
-3. 重新上传整个目录到托管平台即可。
+1. **替换同名文件**：把新的 PDF / 图片用同名覆盖后重新上传，不用改代码。
+2. **改文字或加作品**：编辑 `index.html` 顶部 `projects` 数组里的标题、分类、介绍、页数、文件名；图片/PDF 一并上传到仓库根目录。
+3. 提交到 `main` 分支，等 Pages 重新构建（约 1–2 分钟）即可生效。
+
+> 注意：本仓库是项目页（地址带 `/portfolio/` 子路径），所有资源路径用相对路径，不要写成以 `/` 开头的根路径。
