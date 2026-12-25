@@ -40,14 +40,13 @@ async function previewUploadedPDF(container, url, {firstPageImage, status}) {
   }, 12000);
 
   try {
-    const pdfjs = await import('/pdf.js');
+    const pdfjs = await import('./pdf.js');
     if (stopped || !container.isConnected) return;
-    pdfjs.GlobalWorkerOptions.workerSrc = '/worker.js';
+    pdfjs.GlobalWorkerOptions.workerSrc = './worker.js';
     loader = pdfjs.getDocument({
       url,
       rangeChunkSize: 262144,
-      isEvalSupported: false,
-      wasmUrl: location.origin + '/wasm/'
+      isEvalSupported: false
     });
     const pdf = await loader.promise;
     if (stopped || !container.isConnected) return;

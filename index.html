@@ -11,17 +11,17 @@
 <header><a href="#all"><strong>高泽 · 作品集</strong></a><a href="mailto:guzhong11424@outlook.com">联系我 ↗</a></header>
 <main id="main"></main>
 <footer><span>© 高泽</span><a href="#all">全部作品 ↑</a></footer>
-<script src="/reader.js"></script>
-<script src="/pdf-preview.js"></script>
+<script src="reader.js"></script>
+<script src="pdf-preview.js"></script>
 <script>
 const projects=[
- {id:'qilin',title:'基于麒麟文化主题展厅',category:'展示空间',desc:'从卷轴曲面到连续展柜，沿参观动线串联巨野的麒麟文化。',start:1,n:8,pdf:'/qilin.pdf'},
- {id:'growth',title:'裂隙中的生长',category:'公共艺术',desc:'用光、植物与雕塑之间的空隙，给行人留出穿行和停留的空间。',start:9,n:5,pdf:'/growth.pdf'},
- {id:'road',title:'飞车突围',category:'游戏策划',desc:'俯视角 Roguelike 车战。自动开火，让玩家专注于走位、漂移和技能选择。',start:1,n:10,pdf:'/road.pdf',cover:'/road-cover.jpg'}
+ {id:'qilin',title:'基于麒麟文化主题展厅',category:'展示空间',desc:'从卷轴曲面到连续展柜，沿参观动线串联巨野的麒麟文化。',start:1,n:8,pdf:'qilin.pdf'},
+ {id:'growth',title:'裂隙中的生长',category:'公共艺术',desc:'用光、植物与雕塑之间的空隙，给行人留出穿行和停留的空间。',start:9,n:5,pdf:'growth.pdf'},
+ {id:'road',title:'飞车突围',category:'游戏策划',desc:'俯视角 Roguelike 车战。自动开火，让玩家专注于走位、漂移和技能选择。',start:1,n:10,pdf:'road.pdf',cover:'road-cover.jpg'}
 ];
 const main=document.querySelector('#main');
 const escapePortfolio=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const preview=(p,i=0)=>(p.id==='road'?'/p':'/p-')+String(p.start+i).padStart(2,'0')+'.jpg';
+const preview=(p,i=0)=>(p.id==='road'?'p':'p-')+String(p.start+i).padStart(2,'0')+'.jpg';
 async function show(){
  if(typeof releaseReader==='function')releaseReader();
  stopUploadedPreview();
