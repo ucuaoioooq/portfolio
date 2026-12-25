@@ -6,6 +6,8 @@
 <title>高泽 · 个人作品集</title>
 <style>
 *{box-sizing:border-box}body{width:min(92%,1280px);margin:auto;background:#f8f7f3;color:#262721;font:15px/1.65 system-ui}header,footer{display:flex;justify-content:space-between;gap:12px;padding:20px 0;border-block-end:1px solid #ccc}footer{border-block-start:1px solid #ccc;border-block-end:0;margin-top:42px}h1{font-size:clamp(36px,7vw,72px);line-height:1.12;margin:10px 0}h2{margin:6px 0}p{color:#625f56}a{color:inherit}header a,.card{text-decoration:none}section{margin:40px 0 22px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}button{font:inherit;border:1px solid #ccc;background:transparent;padding:7px 14px;border-radius:20px;cursor:pointer}button[aria-pressed=true]{background:#272721;color:#fff}main{min-height:55vh}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}.cover,.pages img,.pages canvas{display:block;width:100%;height:auto;background:#e8e6de}.cover{aspect-ratio:16/9;object-fit:contain}.pages{max-width:1040px;margin:auto}.pages>div{margin:12px 0;overflow:auto}.pages img[hidden]{display:none}.pages img,.pages canvas{cursor:zoom-in}.pages .large :is(img,canvas){width:180%;cursor:zoom-out}small{color:#a74326}
+.play-btn{display:inline-block;margin:12px 0 2px;padding:10px 20px;border-radius:22px;background:#272721;color:#fff;text-decoration:none;font-weight:600}
+.play-btn:hover{background:#44413a}
 </style>
 <style>.pdf-page-slot{background:#e8e6de}.uploaded-pages :is(img,canvas){cursor:auto}.uploaded-pages .pdf-page-slot img{aspect-ratio:auto;object-fit:contain}</style>
 <header><a href="#all"><strong>高泽 · 作品集</strong></a><a href="mailto:guzhong11424@outlook.com">联系我 ↗</a></header>
@@ -17,7 +19,7 @@
 const projects=[
  {id:'qilin',title:'基于麒麟文化主题展厅',category:'展示空间',desc:'从卷轴曲面到连续展柜，沿参观动线串联巨野的麒麟文化。',start:1,n:8,pdf:'qilin.pdf'},
  {id:'growth',title:'裂隙中的生长',category:'公共艺术',desc:'用光、植物与雕塑之间的空隙，给行人留出穿行和停留的空间。',start:9,n:5,pdf:'growth.pdf'},
- {id:'road',title:'飞车突围',category:'游戏策划',desc:'H5 俯视角车辆生存射击 Roguelike。自动开火，专注走位、漂移与技能构筑，浏览器打开即玩。',start:1,n:10,pdf:'road.pdf',cover:'road-cover.jpg'}
+ {id:'road',title:'飞车突围',category:'游戏策划',desc:'H5 俯视角车辆生存射击 Roguelike。自动开火，专注走位、漂移与技能构筑，浏览器打开即玩。',start:1,n:10,pdf:'road.pdf',cover:'road-cover.jpg',play:'https://4mnvmuje12qyz.doubao.link/app/app_17kddp9w36x'}
 ];
 const main=document.querySelector('#main');
 const escapePortfolio=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -28,7 +30,7 @@ async function show(){
  const id=location.hash.slice(1);
  const project=projects.find(p=>p.id===id);
  if(project){
-  main.innerHTML='<section><a href="#all">← 返回作品</a><h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><a href="'+project.pdf+'" target="_blank" rel="noopener">打开 PDF ↗</a></section><article class="pages">'+Array.from({length:project.n},(_,i)=>'<div><img loading="lazy" width="'+(id==='road'?1684:1800)+'" height="'+(id==='road'?1190:1013)+'" alt="第 '+(i+1)+' 页" src="'+preview(project,i)+'"></div>').join('')+'</article>';
+  main.innerHTML='<section><a href="#all">← 返回作品</a>'+(project.play?'<a class="play-btn" href="'+escapePortfolio(project.play)+'" target="_blank" rel="noopener">▶ 在线试玩 ↗</a>':'')+'<h1>'+escapePortfolio(project.title)+'</h1><p>'+escapePortfolio(project.desc)+'</p><a href="'+project.pdf+'" target="_blank" rel="noopener">打开 PDF ↗</a></section><article class="pages">'+Array.from({length:project.n},(_,i)=>'<div><img loading="lazy" width="'+(id==='road'?1684:1800)+'" height="'+(id==='road'?1190:1013)+'" alt="第 '+(i+1)+' 页" src="'+preview(project,i)+'"></div>').join('')+'</article>';
   if(typeof readPDF==='function')readPDF([...main.querySelectorAll('.pages>div')],project.pdf,id);
  }else{
   const categories=new Set(['全部',...projects.map(p=>p.category)]);
