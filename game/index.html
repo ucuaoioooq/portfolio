@@ -67,7 +67,6 @@ h1 span{display:block;color:#75d9d1;font-size:.36em;letter-spacing:.48em;margin-
 .center .lead{margin-left:auto;margin-right:auto}
 .result-number{font:800 42px ui-monospace,monospace;color:#8af2df;margin:16px 0}
 .hidden{display:none!important}
-#pauseOverlay,#upgradeOverlay,#endOverlay{display:none}
 #mobileHint{display:none;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:9px;color:#7c9cac;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
 @media(max-width:680px){
  .hud-top{top:12px;left:13px;right:13px}.run-time{font-size:21px}.hud-bottom{left:12px;bottom:12px;width:calc(100vw - 24px);padding:11px 13px}
@@ -113,16 +112,16 @@ h1 span{display:block;color:#75d9d1;font-size:.36em;letter-spacing:.48em;margin-
   <p class="lead" style="margin-top:-10px">每次升级都能从三种强化中选择一种。脉冲可以击退周围敌人并造成伤害。闪避期间你不会受到伤害。深渊主宰将在下潜 2 分 30 秒后出现。</p>
   <button class="primary" id="backBtn">明白了　/　返回</button>
  </section>
- <section class="screen center" id="upgradeOverlay">
+ <section class="screen center hidden" id="upgradeOverlay">
   <div class="kicker">NEURAL ADAPTATION / LEVEL UP</div><h1 style="font-size:42px">选择进化<span>CHOOSE YOUR MUTATION</span></h1>
   <p class="lead">回声正在重写你的神经系统。选择一项强化，继续下潜。</p>
   <div class="upgrade-grid" id="upgradeGrid"></div>
  </section>
- <section class="screen center" id="pauseOverlay">
+ <section class="screen center hidden" id="pauseOverlay">
   <div class="kicker">SIGNAL PAUSED</div><h1 style="font-size:48px">暂停<span>PAUSED</span></h1><p class="lead">深海不会等待，但你可以暂时屏住呼吸。</p>
   <button class="primary" id="resumeBtn">继续下潜</button>
  </section>
- <section class="screen center" id="endOverlay">
+ <section class="screen center hidden" id="endOverlay">
   <div class="kicker" id="endKicker">SIGNAL TERMINATED</div><h1 style="font-size:48px" id="endTitle">信号中断<span>DESCENT FAILED</span></h1>
   <div class="result-number" id="resultTime">00:00</div><p class="lead" id="endCopy">深渊吞没了最后一束灯光。</p>
   <div class="actions" style="justify-content:center"><button class="primary" id="restartBtn">再次下潜　/　RETRY</button><button class="secondary" id="menuBtn">返回主菜单</button></div>
