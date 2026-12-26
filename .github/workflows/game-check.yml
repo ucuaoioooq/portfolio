@@ -1,4 +1,4 @@
-name: Validate browser game
+name: Validate 3D pixel-art browser game
 
 on:
   push:
@@ -16,20 +16,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate embedded JavaScript
+      - name: Extract and validate Three.js module
         run: |
-          node - <<'NODE'
-          const fs = require('fs');
-          const html = fs.readFileSync('game/index.html', 'utf8');
-          const start = html.indexOf('<script>');
-          const end = html.lastIndexOf('</script>');
-          if (start < 0 || end <= start) throw new Error('No inline game script found');
-          new Function(html.slice(start + 8, end));
-          console.log('Game JavaScript syntax OK');
-          NODE
-      - name: Check required browser entrypoint
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("game/index.html").read_text(encoding="utf-8")
+          start_tag = '<script type="module">'
+          start = html.index(start_tag) + len(start_tag)
+          end = html.rindex('</script>')
+          Path('/tmp/game.mjs').write_text(html[start:end], encoding='utf-8')
+          PY
+          node --check /tmp/game.mjs
+      - name: Check 3D game entrypoint and gameplay systems
         run: |
           test -s game/index.html
-          grep -q 'id="startBtn"' game/index.html
+          grep -q 'id="start"' game/index.html
+          grep -q 'new THREE.WebGLRenderer' game/index.html
+          grep -q 'new THREE.InstancedMesh' game/index.html
           grep -q 'function update(dt)' game/index.html
-          grep -q 'function draw()' game/index.html
+          grep -q 'function makeBoss()' game/index.html
