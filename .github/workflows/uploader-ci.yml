@@ -37,9 +37,10 @@ jobs:
           assert len(tools) == 1
           tool = tools[0]
           assert tool.name == "upload_file_to_github"
-          assert tool._meta["openai/fileParams"] == ["file"]
-          props = tool.inputSchema["$defs"]["OpenAIFile"]["properties"]
+          descriptor = tool.model_dump(by_alias=True, exclude_none=True)
+          assert descriptor["_meta"]["openai/fileParams"] == ["file"]
+          props = descriptor["inputSchema"]["$defs"]["OpenAIFile"]["properties"]
           assert set(props) == {"download_url", "file_id", "mime_type", "file_name"}
-          assert tool.inputSchema["$defs"]["OpenAIFile"]["required"] == ["download_url", "file_id"]
+          assert descriptor["inputSchema"]["$defs"]["OpenAIFile"]["required"] == ["download_url", "file_id"]
           print("MCP file upload metadata OK")
           PY
