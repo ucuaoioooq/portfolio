@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: chatgpt-github-file-uploader
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: github-uploader-bridge
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: ucuaoioooq/portfolio
+      - key: GITHUB_BRANCH
+        value: main
+      - key: MCP_BEARER_TOKEN
+        generateValue: true
+      - key: MAX_FILE_MB
+        value: "25"
+      - key: ALLOWED_FILE_HOST_SUFFIXES
+        value: "oaiusercontent.com,openai.com,chatgpt.com"
