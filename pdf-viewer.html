@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111217">
+<title>作品在线预览 · 高泽作品集</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#111217;color:#f4f4f2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#111217}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px max(14px,env(safe-area-inset-left));background:#17181f;border-bottom:1px solid #343640;box-shadow:0 4px 18px #0004}
+a,button{color:inherit}
+.back{flex:none;text-decoration:none;font-size:13px;color:#c8c9d0;padding:9px 10px;border:1px solid #444651;border-radius:8px}
+.heading{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.heading strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heading small{font-size:11px;color:#a6a8b2}
+.actions{display:flex;align-items:center;gap:7px;flex:none}
+.actions button,.actions a{font:inherit;font-size:12px;text-decoration:none;border:1px solid #444651;background:#23252e;color:#f4f4f2;border-radius:8px;min-height:36px;padding:0 11px;display:inline-flex;align-items:center;justify-content:center}
+.actions button{min-width:36px;font-size:17px}
+.actions button:disabled{opacity:.35}
+#zoomLabel{font-size:11px;color:#b9bac3;min-width:54px;text-align:center}
+#pages{width:100%;max-width:1080px;margin:0 auto;padding:18px 12px 48px}
+.page{display:block;width:100%;margin:0 auto 16px;overflow:auto;overscroll-behavior:contain;background:#f1f1ef;border-radius:5px;min-height:180px;box-shadow:0 5px 24px #0006;scroll-margin-top:78px}
+.page canvas{display:block;max-width:none;height:auto;margin:0 auto}
+.placeholder{min-height:180px;display:grid;place-items:center;color:#555;font-size:13px}
+.notice{max-width:680px;margin:28px auto;padding:20px;border:1px solid #494b56;border-radius:12px;background:#1b1d25;color:#d7d8df;line-height:1.7}
+.notice a{color:#fff}
+@media(max-width:640px){
+ .topbar{gap:7px;min-height:58px;padding:8px 9px}
+ .back{font-size:11px;padding:8px 7px}
+ .heading strong{font-size:12px}
+ .heading small{font-size:10px}
+ .actions{gap:4px}
+ .actions button,.actions a{min-height:33px;padding:0 7px;font-size:11px}
+ .actions button{min-width:32px;font-size:16px}
+ #zoomLabel{min-width:38px;font-size:10px}
+ #pages{padding:10px 0 28px}
+ .page{border-radius:0;margin-bottom:9px;min-height:120px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="back" id="back" href="index.html">← 返回作品集</a>
+<div class="heading"><strong id="title">作品在线预览</strong><small id="status">正在加载 PDF…</small></div>
+<div class="actions">
+<button id="prev" type="button" aria-label="上一页">‹</button>
+<span id="zoomLabel">适合屏幕</span>
+<button id="next" type="button" aria-label="下一页">›</button>
+<button id="zoomOut" type="button" aria-label="缩小">−</button>
+<button id="zoomIn" type="button" aria-label="放大">+</button>
+<a id="download" href="#">下载</a>
+</div>
+</header>
+<main id="pages"></main>
+<div id="error" class="notice" hidden></div>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const allowed = ["qilin.pdf","growth.pdf","road.pdf"];
+const file = params.get("file") || "";
+const id = params.get("id") || "qilin";
+const title = params.get("title") || "作品在线预览";
+const pagesRoot = document.getElementById("pages");
+const status = document.getElementById("status");
+const errorBox = document.getElementById("error");
+const zoomLabel = document.getElementById("zoomLabel");
+const download = document.getElementById("download");
+document.getElementById("title").textContent = title;
+document.getElementById("back").href = "index.html#" + encodeURIComponent(id);
+download.href = file;
+download.setAttribute("download", title + ".pdf");
+if (!allowed.includes(file)) {
+  errorBox.hidden = false;
+  errorBox.textContent = "无法识别这份作品文件，请返回作品集重新打开。";
+  status.textContent = "文件地址无效";
+} else {
+  let pdf = null;
+  let zoom = 1;
+  let currentPage = 0;
+  let version = 0;
+  const slots = [];
+  const visible = new Set();
+  const tasks = new Map();
+  let observer = null;
+  let resizeTimer = 0;
+  const pageStatus = () => { status.textContent = (pdf ? pdf.numPages + " 页 · 当前第 " + (currentPage + 1) + " 页" : "正在加载 PDF…"); };
+  function scrollToPage(index) {
+    currentPage = Math.max(0, Math.min(slots.length - 1, index));
+    if (slots[currentPage]) slots[currentPage].scrollIntoView({behavior:"smooth",block:"start"});
+    pageStatus();
+  }
+  function fitLabel() { zoomLabel.textContent = zoom === 1 ? "适合屏幕" : Math.round(zoom * 100) + "%"; }
+  async function paint(slot, token) {
+    if (!pdf || slot.dataset.busy === "1" || slot.dataset.zoom === String(zoom)) return;
+    slot.dataset.busy = "1";
+    slot.dataset.version = String(token);
+    const index = Number(slot.dataset.page);
+    let task = null;
+    try {
+      const page = await pdf.getPage(index + 1);
+      if (token !== version || !slot.isConnected) return;
+      const natural = page.getViewport({scale:1});
+      const available = Math.max(240, Math.min(window.innerWidth - 24, 1040));
+      const scale = (available / natural.width) * zoom;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = page.getViewport({scale:scale * dpr});
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.style.width = (viewport.width / dpr) + "px";
+      canvas.style.height = (viewport.height / dpr) + "px";
+      canvas.setAttribute("role","img");
+      canvas.setAttribute("aria-label","第 " + (index + 1) + " 页");
+      task = page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport:viewport});
+      tasks.set(slot,task);
+      await task.promise;
+      if (token !== version || !slot.isConnected) return;
+      slot.replaceChildren(canvas);
+      slot.dataset.zoom = String(zoom);
+      slot.style.aspectRatio = natural.width + " / " + natural.height;
+    } catch (err) {
+      if (err && err.name !== "RenderingCancelledException" && token === version) {
+        slot.innerHTML = '<div class="placeholder">这一页暂时无法显示，请稍后重试。</div>';
+      }
+    } finally {
+      if (slot.dataset.version === String(token)) slot.dataset.busy = "0";
+      if (tasks.get(slot) === task) tasks.delete(slot);
+    }
+  }
+  function repaintVisible() {
+    version++;
+    for (const [slot,task] of tasks) { try { task.cancel(); } catch {} }
+    tasks.clear();
+    for (const slot of slots) {
+      slot.dataset.zoom = "";
+      slot.dataset.busy = "0";
+      slot.replaceChildren();
+      const placeholder = document.createElement("div");
+      placeholder.className = "placeholder";
+      placeholder.textContent = "正在渲染…";
+      slot.append(placeholder);
+    }
+    for (const slot of visible) paint(slot,version);
+    fitLabel();
+  }
+  document.getElementById("prev").addEventListener("click",()=>scrollToPage(currentPage-1));
+  document.getElementById("next").addEventListener("click",()=>scrollToPage(currentPage+1));
+  document.getElementById("zoomOut").addEventListener("click",()=>{zoom=Math.max(.65,Math.round((zoom-.2)*100)/100);repaintVisible();});
+  document.getElementById("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.4,Math.round((zoom+.2)*100)/100);repaintVisible();});
+  window.addEventListener("resize",()=>{
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(repaintVisible,180);
+  });
+  try {
+    const pdfjs = await import("./pdf.js");
+    pdfjs.GlobalWorkerOptions.workerSrc = "./worker.js";
+    const loading = pdfjs.getDocument({url:file,rangeChunkSize:262144,isEvalSupported:false});
+    pdf = await loading.promise;
+    pagesRoot.replaceChildren();
+    for (let i=0;i<pdf.numPages;i++) {
+      const slot = document.createElement("section");
+      slot.className = "page";
+      slot.dataset.page = String(i);
+      slot.dataset.busy = "0";
+      const placeholder = document.createElement("div");
+      placeholder.className = "placeholder";
+      placeholder.textContent = "正在加载第 " + (i+1) + " 页…";
+      slot.append(placeholder);
+      pagesRoot.append(slot);
+      slots.push(slot);
+    }
+    pageStatus();
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver(entries=>{
+        for (const entry of entries) {
+          const slot = entry.target;
+          const index = Number(slot.dataset.page);
+          if (entry.isIntersecting) {
+            visible.add(slot);
+            currentPage = index;
+            pageStatus();
+            paint(slot,version);
+          } else {
+            visible.delete(slot);
+          }
+        }
+      },{rootMargin:"700px 0px"});
+      for (const slot of slots) observer.observe(slot);
+    } else {
+      for (const slot of slots) visible.add(slot);
+      for (const slot of slots) paint(slot,version);
+    }
+    fitLabel();
+  } catch (err) {
+    status.textContent = "PDF 加载失败";
+    errorBox.hidden = false;
+    errorBox.textContent = "在线预览暂时无法加载。你仍然可以使用右上角的“下载”按钮获取 PDF，或返回作品集重试。";
+  }
+}
+</script>
+</body>
+</html>
