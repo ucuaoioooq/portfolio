@@ -268,11 +268,11 @@ function makeEnemy(type,x,z){
  }else if(type==="crawler"){
   voxelSprite(root,["....PPPP....","..PPPPPPPP..",".PPPPPPPPPP.",".PPPPPPPPPP.","..PPPPPPPP..","...PPPPPP...","....DDDD...."],p,{scale:.12,depth:6});
   for(let i=0;i<6;i++){const a=i/6*TAU,leg=group(root,Math.cos(a)*.55,.25,Math.sin(a)*.55);const seg=cube(leg,.15,.58,.15,0,-.12,.22,dark);seg.rotation.z=Math.cos(a)*.45;seg.rotation.x=Math.sin(a)*.45;e.parts.push(leg)}
-  cube(root,-.0||.22,.18,.16,0,.8,.55,eye);
+  cube(root,.22,.18,.16,0,.8,.55,eye);
  }else{
   voxelSprite(root,[".....PP.....","...PPPPPP...","..PPPPPPPP..",".PPPPPPPPPP.",".PPPPPPPPPP.","..PPPPPPPP..","...PPPPPP...","....PPPP....","...DD..DD..."],p,{scale:.115,depth:5});
   for(let i=0;i<4;i++){const tent=group(root,(i-1.5)*.28,.45,-.45);cube(tent,.16,.82,.16,0,-.25,-.15,accent);tent.rotation.x=(i-1.5)*.18;e.parts.push(tent)}
-  cube(root,-.28,.2,.16,0,1.12,.62,eye);cube(root,.28,.2,.16,0,1.12,.62,eye);
+  cube(root,.18,.2,.16,-.28,1.12,.62,eye);cube(root,.18,.2,.16,.28,1.12,.62,eye);cube(root,.28,.2,.16,0,1.12,.62,eye);
  }
  const hpBack=cube(root,1.1,.09,.08,0,2.35,0,mat(0x251b2b)),hpFront=cube(root,1.08,.07,.09,0,2.36,.05,mat(0xf07f9d));e.hpbar=hpFront;e.hpback=hpBack;
  return e;
