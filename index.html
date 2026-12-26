@@ -136,7 +136,7 @@ function detail(p){
     <h1>${esc(p.title)}</h1><p>${esc(p.desc)}</p></section>
     <div class="detailTools"><div class="wrap pair"><a class="minor back" href="#list">${icon('prev')}<span>返回<span class="wide">作品</span></span></a>
     <div class="flex readerRight"><select id="jump" aria-label="跳至指定图片">${Array.from({length:n},(_,i)=>`<option value="${i}">${pad(i+1)} / ${pad(n)}</option>`).join('')}</select>
-    ${p.pdf?`<a class="minor" href="${esc(p.pdf)}" download="${esc(p.title)}.pdf">${icon('down')}<span>下载 PDF</span></a>`:''}${play(p,'hot')}</div></div><div class="bar"></div></div>
+    ${p.pdf?`<a class="minor" href="pdf-viewer.html?file=${encodeURIComponent(p.pdf)}&title=${encodeURIComponent(p.title)}&id=${encodeURIComponent(p.id)}">${icon('out')}<span>在线预览</span></a><a class="minor" href="${esc(p.pdf)}" download="${esc(p.title)}.pdf">${icon('down')}<span>下载 PDF</span></a>`:''}${play(p,'hot')}</div></div><div class="bar"></div></div>
     <article class="pages">${Array.from({length:n},(_,i)=>`<button class="sheet" data-page="${i}" aria-label="放大第 ${i+1} 页"><img alt="${esc(p.title)} · 第 ${i+1} 页" src="${esc(pic(p,i))}" loading="${i?'lazy':'eager'}" width="${p.width||(game?1684:1800)}" height="${p.height||(game?1190:1013)}"><span class="enlarge">${icon('plus')}</span></button>`).join('')}</article>
     <div class="wrap pair end"><a class="minor back" href="#list">${icon('prev')}返回作品</a>${projects.length>1?nextProject(p):''}</div>`;
   $('#jump').onchange=e=>goPage(+e.target.value);
