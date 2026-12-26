@@ -80,24 +80,34 @@ def validate_repo_and_path(path_value: str, original_name: str) -> tuple[str, st
 
 
 async def download_chatgpt_file(download_url: str) -> bytes:
-    safe_url = validate_download_url(download_url)
+    # Re-validate every redirect target to prevent an approved file URL from
+    # redirecting the server to an arbitrary host or private network address.
+    current_url = validate_download_url(download_url)
     timeout = httpx.Timeout(60.0, connect=15.0)
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, trust_env=False) as client:
-        async with client.stream("GET", safe_url) as response:
-            response.raise_for_status()
-            content_length = response.headers.get("content-length")
-            if content_length and int(content_length) > MAX_FILE_BYTES:
-                raise ValueError(f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB upload limit.")
-            chunks = []
-            total = 0
-            async for chunk in response.aiter_bytes():
-                total += len(chunk)
-                if total > MAX_FILE_BYTES:
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, trust_env=False) as client:
+        for _ in range(6):
+            async with client.stream("GET", current_url) as response:
+                if response.is_redirect:
+                    location = response.headers.get("location")
+                    if not location:
+                        raise ValueError("The file host returned a redirect without a location.")
+                    current_url = validate_download_url(str(httpx.URL(current_url).join(location)))
+                    continue
+                response.raise_for_status()
+                content_length = response.headers.get("content-length")
+                if content_length and int(content_length) > MAX_FILE_BYTES:
                     raise ValueError(f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB upload limit.")
-                chunks.append(chunk)
-            if total == 0:
-                raise ValueError("The uploaded file is empty.")
-            return b"".join(chunks)
+                chunks = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > MAX_FILE_BYTES:
+                        raise ValueError(f"File exceeds the {MAX_FILE_BYTES // (1024 * 1024)} MB upload limit.")
+                    chunks.append(chunk)
+                if total == 0:
+                    raise ValueError("The uploaded file is empty.")
+                return b"".join(chunks)
+    raise ValueError("The file host returned too many redirects.")
 
 
 async def upload_to_github(repo: str, path: str, content: bytes, message: str) -> dict:
