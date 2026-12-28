@@ -36,7 +36,16 @@ svg,img{display:block}svg{flex:none}::selection{background:#ffb59d;color:#101019
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media (pointer:coarse){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:24px 24px!important}}
 a.card[data-id=qilin] .cover,a.card[data-id=growth] .cover{aspect-ratio:16/9;background:#fff}
-a.card[data-id=qilin] .cover>img,a.card[data-id=growth] .cover>img{width:100%;height:100%;left:0;top:0;transform:none;object-fit:contain}</style>
+a.card[data-id=qilin] .cover>img,a.card[data-id=growth] .cover>img{width:100%;height:100%;left:0;top:0;transform:none;object-fit:contain}
+body[data-project=qilin],body[data-project=growth]{background:#26262b;color:#f4f3f0}
+body[data-project=qilin] .intro .label,body[data-project=growth] .intro .label{color:#a3a3ab}
+body[data-project=qilin] .intro .label i,body[data-project=growth] .intro .label i{background:#ffffff3d}
+body[data-project=qilin] .intro p,body[data-project=growth] .intro p{color:#cfced2}
+body[data-project=qilin] .detailTools,body[data-project=growth] .detailTools{background:#2c2c31f0;border-color:#ffffff26}
+body[data-project=qilin] .readerRight select,body[data-project=growth] .readerRight select{border-color:#ffffff2e}
+body[data-project=qilin] .readerRight select option,body[data-project=growth] .readerRight select option{background:#26262b;color:#f4f3f0}
+body[data-project=qilin] .sheet,body[data-project=growth] .sheet,body[data-project=qilin] .retry,body[data-project=growth] .retry{background:#1e1e23}
+body[data-project=qilin] .footer,body[data-project=growth] .footer{color:#a9a9b0;border-color:#ffffff1f}</style>
 </head>
 <body>
 <header class="top"><div class="wrap pair mast">
@@ -216,6 +225,7 @@ function render(back=false){
   const from=active, key=location.hash.slice(1);
   active=projects.find(p=>encodeURIComponent(p.id)===key)||null;
   document.body.classList.toggle('detail',!!active);
+  document.body.dataset.project=active?active.id:'';
   document.title=active?active.title+' · 高泽作品集':'高泽 · 个人作品集 | 游戏策划与空间设计';
   if(active){detail(active);scrollTo(0,0);progress();return}
   home();
