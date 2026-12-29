@@ -83,7 +83,7 @@ const paths={
 const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const pad=n=>String(n).padStart(2,'0');
 const slash='<span class="slashes" aria-hidden="true"><b></b><b></b><b></b></span>';
-const pic=(p,i=0)=>p.images?.[i]||((p.prefix??(p.id==='road'?'p':'p-'))+pad((p.start||1)+i)+'.jpg');
+const pic=(p,i=0)=>(p.images?.[i]||((p.prefix??(p.id==='road'?'p':'p-'))+pad((p.start||1)+i)+'.jpg'))+'?v=3';
 const total=p=>p.images?.length||p.n||1;
 const box=(p,small=false)=>`<svg viewBox="${small?p.thumb:p.box}" class="${small?'peek':'art'}" preserveAspectRatio="${p.side} slice" aria-hidden="true"><image href="${p.src}" width="${p.w}" height="${p.h}"/></svg>`;
 const btn=(id,label,k,style='circle')=>`<button class="${style}" data-do="${id}" aria-label="${label}" title="${label}">${icon(k)}</button>`;
