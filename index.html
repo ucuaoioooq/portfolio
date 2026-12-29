@@ -107,7 +107,7 @@ function showSlide(n){
 }
 function item(p){
   const f=categoryFor(p), cover=p.cover||pic(p);
-  return `<a class="card" href="${urlFor(p)}" data-id="${esc(p.id)}"><span class="cover"><img class="${['growth','qilin'].includes(p.id)?'plan':''}" alt="" src="${esc(cover)}" loading="lazy">${f&&p.id!=='road'?box(f,true):''}</span>
+  return `<a class="card" href="${urlFor(p)}" data-id="${esc(p.id)}"><span class="cover"><img class="${['growth','qilin'].includes(p.id)?'plan':''}" alt="" src="${esc(cover)}" loading="eager">${f&&p.id!=='road'?box(f,true):''}</span>
     <div class="copy"><div class="meta">${esc(p.category)}<i></i><span>${pad(total(p))} 页</span></div>
     <h3>${esc(p.title)} ${icon('out')}</h3><p>${esc(p.desc)}</p></div></a>`;
 }
