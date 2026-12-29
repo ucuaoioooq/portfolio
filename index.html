@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1280,initial-scale=0.3,minimum-scale=0.1,maximum-scale=5,user-scalable=yes"><script>(function(){var D=1280,M=document.querySelector("meta[name=viewport]");function fit(){var s=Math.min(1,screen.width/D);M.setAttribute("content","width="+D+",initial-scale="+s+",minimum-scale=0.1,maximum-scale=5,user-scalable=yes");}fit();addEventListener("orientationchange",function(){setTimeout(fit,300)});})();</script>
-<title>高泽 · 个人作品集 | 展示空间与公共艺术</title>
-<meta name="description" content="高泽的环境设计作品集，方向为展示空间与公共艺术。含基于麒麟文化的沉浸式主题展厅、公共艺术装置等完整方案，可在线预览或下载 PDF。">
+<title>高泽 · 室内设计作品集 | 展示空间与公共艺术</title>
+<meta name="description" content="高泽的室内与环境设计作品集，方向为展示空间与公共艺术。含基于麒麟文化的沉浸式主题展厅、公共艺术装置等完整方案，可在线预览或下载 PDF。">
 <meta name="theme-color" content="#101019">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23101019'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='system-ui'%3E高%3C/text%3E%3C/svg%3E">
 <style>
@@ -53,23 +53,34 @@ body[data-project=qilin] .footer,body[data-project=growth] .footer{color:#a9a9b0
 <nav class="tabs"><a href="#list">作品索引</a><a class="contact flex" href="mailto:guzhong11424@outlook.com">联系我 <svg class="ico" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a></nav>
 </div></header>
 <main id="main"></main>
-<footer class="wrap pair footer"><span class="footName">© 高泽 · GAO ZE</span><a href="mailto:guzhong11424@outlook.com">guzhong11424@outlook.com</a><a href="#all">返回首页 ↑</a></footer>
+<footer class="wrap pair footer"><span class="footName">© 高泽 · GAO ZE</span><a href="mailto:guzhong11424@outlook.com">guzhong11424@outlook.com</a><a class="swap" href="./">游戏作品 ↗</a><a href="#all">返回首页 ↑</a></footer>
 <dialog class="light" aria-label="高清图片浏览"><div class="lightbar"><strong></strong><div class="lighttools"></div></div><div class="view"><img alt=""></div></dialog>
 <script>
 (()=>{
 'use strict';
+// 同一份代码两个入口：index.html = 室内/环境设计求职版；game.html = 游戏策划求职版
+const IS_GAME=/game(\.html)?$/.test(location.pathname);
+const SITE=IS_GAME
+  ?{title:'高泽 · 游戏策划作品集 | 独立游戏与玩法设计',desc:'高泽的游戏策划作品集。独立完成的 H5 俯视角车辆生存射击 Roguelike《飞车突围》，可在线试玩，附玩法、关卡与数值设计文档。'}
+  :{title:'高泽 · 室内设计作品集 | 展示空间与公共艺术',desc:'高泽的室内与环境设计作品集，方向为展示空间与公共艺术。含基于麒麟文化的沉浸式主题展厅、公共艺术装置等完整方案，可在线预览或下载 PDF。'};
+const metaDesc=document.querySelector('meta[name="description"]');
+if(metaDesc)metaDesc.setAttribute('content',SITE.desc);
+document.documentElement.lang='zh-CN';
 const projects=[
  {id:'qilin',title:'基于麒麟文化主题展厅',category:'展示空间',desc:'从卷轴曲面到连续展柜，沿参观动线串联巨野的麒麟文化。',start:1,n:9,prefix:'qilin-',pdf:'qilin.pdf'},
  {id:'growth',title:'裂隙中的生长',category:'公共艺术',desc:'用光、植物与雕塑之间的空隙，给行人留出穿行和停留的空间。',start:9,n:5,pdf:'growth.pdf'},
- {id:'road',title:'飞车突围',category:'个人爱好',desc:'业余独立完成的 H5 俯视角车辆生存射击 Roguelike。自动开火，专注走位、漂移与技能构筑，浏览器打开即玩。',start:1,n:10,pdf:'road.pdf',cover:'road-cover.jpg',play:'https://4mtu6fu2mwds9.doubao.link/app/app_17mpzd9n84y'}
-];
+ {id:'road',title:'飞车突围',category:IS_GAME?'游戏策划':'个人爱好',desc:'业余独立完成的 H5 俯视角车辆生存射击 Roguelike。自动开火，专注走位、漂移与技能构筑，浏览器打开即玩。',start:1,n:10,pdf:'road.pdf',cover:'road-cover.jpg',play:'https://4mtu6fu2mwds9.doubao.link/app/app_17mpzd9n84y'}
+].filter(p=>IS_GAME||p.id!=='road');
+if(IS_GAME){const ri=projects.findIndex(p=>p.id==='road');if(ri>0)projects.unshift(projects.splice(ri,1)[0])}
 
 // 新作品沿用现有格式。也可直接设置 images: ['a.jpg','b.jpg']，按顺序展示。
-const features = [
-  {id:'qilin', name:'麒麟文化主题展厅', en:'QILIN EXHIBITION', line:'沿着卷轴展开的曲线，走进巨野的麒麟故事。', src:'qilin-01.jpg', w:1800,h:1013, box:'900 0 900 1000', thumb:'960 240 840 620', side:'xMidYMid', tags:'博物馆 展陈 环境设计 空间设计 文化 展示设计 动线 展柜 建筑 室内'},
-  {id:'growth', en:'GROWTH IN THE CRACKS', line:'在石与石的缝隙间，给植物、光和行人留出空间。', src:'p-13.jpg',w:1800,h:1013, box:'230 145 1340 575',thumb:'485 165 880 550',side:'xMidYMid', tags:'景观 装置设计 室外 环境设计 空间设计 广场 城市 雕塑'},
-  {id:'road', en:'ROAD ESCAPE', line:'自动开火，把每一次走位、漂移和改装交给玩家。', src:'road-cover.jpg', w:1684,h:1190, box:'0 0 1684 1090', thumb:'850 95 830 870', side:'xMaxYMid', tags:'游戏设计 独立游戏 生存 车战 战斗 关卡 数值 技能 boss 玩法 试玩 JavaScript Canvas 手机'}
-].map(f=>({...projects.find(p=>p.id===f.id),...f})).filter(f=>f.title);
+const featureDefs = {
+  qilin:{id:'qilin', name:'麒麟文化主题展厅', en:'QILIN EXHIBITION', line:'沿着卷轴展开的曲线，走进巨野的麒麟故事。', src:'qilin-01.jpg', w:1800,h:1013, box:'900 0 900 1000', thumb:'960 240 840 620', side:'xMidYMid', tags:'博物馆 展陈 环境设计 空间设计 文化 展示设计 动线 展柜 建筑 室内'},
+  growth:{id:'growth', en:'GROWTH IN THE CRACKS', line:'在石与石的缝隙间，给植物、光和行人留出空间。', src:'p-13.jpg',w:1800,h:1013, box:'230 145 1340 575',thumb:'485 165 880 550',side:'xMidYMid', tags:'景观 装置设计 室外 环境设计 空间设计 广场 城市 雕塑'},
+  road:{id:'road', en:'ROAD ESCAPE', line:'自动开火，把每一次走位、漂移和改装交给玩家。', src:'road-cover.jpg', w:1684,h:1190, box:'0 0 1684 1090', thumb:'850 95 830 870', side:'xMaxYMid', tags:'游戏设计 独立游戏 生存 车战 战斗 关卡 数值 技能 boss 玩法 试玩 JavaScript Canvas 手机'}
+};
+const features =(IS_GAME?['road','qilin','growth']:['qilin','growth'])
+  .map(k=>({...projects.find(p=>p.id===k),...featureDefs[k]})).filter(f=>f.title);
 const $=s=>document.querySelector(s);
 const main=$('#main'), light=$('.light'), view=$('.view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -226,7 +237,7 @@ function render(back=false){
   active=projects.find(p=>encodeURIComponent(p.id)===key)||null;
   document.body.classList.toggle('detail',!!active);
   document.body.dataset.project=active?active.id:'';
-  document.title=active?active.title+' · 高泽作品集':'高泽 · 个人作品集 | 展示空间与公共艺术';
+  document.title=active?active.title+' · 高泽作品集':SITE.title;
   if(active){detail(active);scrollTo(0,0);progress();return}
   home();
   if(back&&from&&archive.hit){
@@ -236,6 +247,11 @@ function render(back=false){
   else scrollTo(0,back&&from?archive.y:0);
 }
 history.scrollRestoration='manual';
+const swapLink=document.querySelector('.swap');
+if(swapLink){
+  swapLink.href=IS_GAME?'./':'./game.html';
+  swapLink.textContent=IS_GAME?'室内设计作品 ↗':'游戏作品 ↗';
+}
 addEventListener('popstate',()=>render(true));
 render();
 })();
